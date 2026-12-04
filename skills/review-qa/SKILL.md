@@ -109,7 +109,7 @@ Pass the ticket key, the `cloudId`, the PR URL, its `baseRefName`, `headRefOid` 
    git -C ~/plibots/<repo> update-ref -d refs/review-qa/pr-<n>
    ```
 
-5. **Return** what the skill reported: `## Author notes`, `## Standards` and `## Spec` from `/code-review`, or `## Prior findings`, `## Author notes` and `## New findings` from `/re-review`. Every author note and response stays quoted in full. Nothing else.
+5. **Return** what the skill reported: `## Author notes`, `## Standards` and `## Spec` from `/code-review`, or `## Prior findings`, `## Author notes` and `## New findings` from `/re-review`. Quote from the PR description only the passage that explains a finding away, beside that finding; drop the rest of the description. Every other author note and response, such as conversation comments, review bodies, and inline replies, stays quoted in full. Nothing else.
 
 ## Ticket fields
 
