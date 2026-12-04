@@ -22,7 +22,7 @@ Reuse the completed review already in context from this session, including a rev
 
 Drop every finding about commit messages: their nomenclature, type, scope, subject, or body. This review covers the code the PR changes, so they stay out of the comments and out of the body.
 
-Then list the open threads of any prior review of ours with the query under **Resolving what the author fixed**. A thread whose finding the new run no longer raises is fixed. Keep its `id`, since step 6 resolves it.
+Then list the open threads of any prior review of ours with the query under **Resolving what the author fixed**. Use the verdict verified against the pinned head to identify threads to resolve. Count a remaining finding as already posted if an open thread at that head covers it. Post a follow-up when it adds evidence or clarifies what still needs to change. If every remaining finding is already posted, report the existing review and continue to step 7 when applicable.
 
 Choose the review event from the remaining findings:
 
@@ -41,15 +41,21 @@ Done when every finding holds an anchor from the script's output or has moved to
 
 Spanish prose. Identifiers, paths, commands, and code stay verbatim in whatever language the codebase uses.
 
-Here and in the body, computer science terms stay in English, the way the develo~pers reading the review say them out loud: `merge`, `commit`, `push`, `branch`, `build`, `deploy`, `type`, `mock`, `flag`, `hook`, `linter`, `snapshot`. Where the sentence needs a verb, conjugate the English one: `mergear`, `commitear`, `pushear`, `deployar`, `testear`. Never reach for the dictionary translation, which reads as a machine wrote it: not `mezclar` for merge, not `empujar` for push, not `rama` for branch, not `bandera` for flag, not `instantánea` for snapshot.
+Here and in the body, computer science terms stay in English, the way the developers reading the review say them out loud: `merge`, `commit`, `push`, `branch`, `build`, `deploy`, `type`, `mock`, `flag`, `hook`, `linter`, `snapshot`. Where the sentence needs a verb, conjugate the English one: `mergear`, `commitear`, `pushear`, `deployar`, `testear`. Never reach for the dictionary translation, which reads as a machine wrote it: not `mezclar` for merge, not `empujar` for push, not `rama` for branch, not `bandera` for flag, not `instantánea` for snapshot.
 
 The dialect is Colombian, never Argentine. Address the author as `usted` and conjugate for it: `revise el orden`, `mueva el guard`, `elimine el cast`, `si prefiere`. Impersonal phrasing beats direct address wherever it fits: `conviene mover el guard arriba`, `falta cubrir el caso vacío`. Voseo is out, so no `revisá`, `mové`, `tenés`, `podés`, `fijate`, `mirá`. `Tú` is out with it, so no `puedes`, no `tienes`, no `revisa`. So is Peninsular `vosotros`, `os` and `¿vale?`.
 
 Argentine vocabulary and intensifiers go with the voseo: not `re lento` but `muy lento`, not `capaz que falla` but `puede fallar`, not `está bárbaro` but `está bien`, not `un quilombo` but `un desorden`. Colombian slang stays out too, so no `parce`, no `chévere`, no `de una`. The register is the plain professional Spanish of a Bogotá code review.
 
-Each comment names the problem and the fix in two sentences at most. Where the fix is a literal line replacement, put it in a `suggestion` fenced block so the author can commit it in one click.
+Before drafting, trace the rule from the anchor through the affected entry points and stored states. Check the failure, retry, or concurrent path when it changes the outcome. Identify any existing behavior the fix must preserve, such as how a shared caller handles an error or how two links to the same record take precedence.
 
-Prescribe only what a `suggestion` block could carry. Elsewhere, name the defect and what the code loses by it, and leave the fix to the author. Wording that dictates a condition, a config value, or a code shape gets applied to the letter, so wherever the instruction was narrower than the problem, the next round returns a faithful edit with a fresh hole in it.
+Use up to two sentences. Give the shortest reproduction and its consequence, then state what the reviewer must be able to observe after the fix. Name every affected entry point or state needed to tell a partial fix from a complete one. For a partial finding, acknowledge the case that now works and describe the case that still fails.
+
+Leave implementation choices to the author. Use a `suggestion` fenced block when a literal replacement fixes the full finding and preserves the behavior you checked.
+
+> En Editar y Nuevo, un fallo al reevaluar la OPS deja guardado el hallazgo como cerrado, un caso que Aprobar ya revierte. En los tres flujos, ese fallo debe revertir los cambios de estado o dejar un reintento persistido que pueda completarlos.
+
+> La navegación ya deriva del catálogo de pasos, y los schemas aún enumeran los números y las claves por separado. Para agregar un paso, debe bastar con cambiar el catálogo y comprobar que el parámetro de URL y los datos del borrador aceptan ese paso.
 
 Give the reason itself, never the file it came from. `AGENTS.md`, `CLAUDE.md`, and any other instruction file are tooling the author did not write and may not read, so a comment that cites one leaves the finding unexplained. Carry over the reasoning that file gives for the rule. Where it states the rule and no reasoning, name what the code at hand loses by breaking it.
 
@@ -63,7 +69,7 @@ but this:
 
 Run `/unslop` over every comment and over the body. Its structural rules carry straight into Spanish: plain words, active voice, no em dashes, sentence case. Its vocabulary list is English, so apply the Spanish equivalents of the same tells (`garantizar`, `crucial`, `robusto`, `en el contexto de`, `cabe destacar que`).
 
-Done when every comment has been through `/unslop`.
+Done when each comment identifies the failing case, the expected result, and any verified neighboring case the fix could break. Read the comment as if you were making the smallest edit that follows it. If that edit could leave a verified case broken, name that case.
 
 ### 5. Write the body only when it earns the space
 
@@ -172,7 +178,7 @@ gh api graphql -f query='
   }' -F owner=<owner> -F repo=<repo> -F number=<number>
 ```
 
-A thread qualifies when it is ours, unresolved, and its finding is absent from the new run. Ours means the login `gh api user --jq .login` prints. `isOutdated` proves nothing on its own, since it says the line moved, not that the problem went away. Read the code at the thread's path before calling the finding fixed. A finding the new run raises again keeps its thread open.
+A thread qualifies when it is ours, unresolved, and the review verifies its finding as Fixed or Withdrawn at the pinned head. Ours means the login `gh api user --jq .login` prints. Read the current code even when the thread is outdated or the latest review omitted it. Partial and Open findings keep their threads open.
 
 Resolve each qualifying thread once the review submission has succeeded, so a failed submit never leaves the PR with resolved threads and no submitted review:
 
